@@ -5,7 +5,7 @@ import PlayButton from "./PlayButton";
 const FeaturedSection = () => {
 	const { isLoading, featuredSongs, error } = useMusicStore();
 
-	if (isLoading) return <FeaturedGridSkeleton />;
+	if (isLoading || featuredSongs.length === 0) return <FeaturedGridSkeleton />;
 
 	if (error) return <p className='text-red-500 mb-4 text-lg'>{error}</p>;
 

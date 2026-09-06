@@ -9,7 +9,7 @@ type SectionGridProps = {
 	isLoading: boolean;
 };
 const SectionGrid = ({ songs, title, isLoading }: SectionGridProps) => {
-	if (isLoading) return <SectionGridSkeleton />;
+	if (isLoading || songs.length === 0) return <SectionGridSkeleton />;
 
 	return (
 		<div className='mb-8'>
