@@ -6,7 +6,8 @@
 
 PulseRoom is a full-stack social music platform where users can stream music, chat with one another, see who is online, and discover what friends are listening to in real time. It also includes a protected admin dashboard for managing songs, albums, users, and platform statistics.
 
-**Live Demo:** [**PulseRoom**](https://pulseroom-2.onrender.com)
+**Live Demo (AWS EC2 + SSL):** [**pulseroom-ansh.duckdns.org**](https://pulseroom-ansh.duckdns.org)  
+**Mirror (Render):** [**pulseroom-2.onrender.com**](https://pulseroom-2.onrender.com)
 
 ## Screenshots
 
@@ -69,6 +70,13 @@ PulseRoom is built with a modern MERN stack and a TypeScript frontend.
 * **Authentication:** [Clerk Express SDK](https://clerk.com/docs)
 * **Media Storage:** [Cloudinary](https://cloudinary.com/)
 
+### Cloud & DevOps
+
+* **Containerization:** [Docker](https://www.docker.com/) (Multi-stage `node:20-alpine` build)
+* **Cloud Hosting:** [AWS EC2](https://aws.amazon.com/ec2/) (Ubuntu 24.04)
+* **Reverse Proxy & SSL:** [Nginx](https://nginx.org/) (HTTP + WebSocket Upgrade) & [Let's Encrypt (Certbot)](https://letsencrypt.org/)
+* **DNS:** [DuckDNS](https://www.duckdns.org/)
+
 ---
 
 ## Getting Started
@@ -130,7 +138,15 @@ PulseRoom is built with a modern MERN stack and a TypeScript frontend.
 
 ## Deployment
 
-PulseRoom is deployed on [Render](https://render.com/) as two services:
+### Option 1: Docker + AWS EC2 + Nginx + SSL (Production)
+
+PulseRoom is containerized with a multi-stage [`Dockerfile`](./Dockerfile) and [`.dockerignore`](./.dockerignore) that builds the React/Vite frontend and serves it through the Node.js/Express backend on port `5001` behind an **Nginx** reverse proxy with **Socket.IO WebSocket forwarding** and **Let's Encrypt SSL**.
+
+* See [`cloud_hosting.md`](./cloud_hosting.md) for the complete step-by-step AWS EC2, Docker, Nginx, DuckDNS, and Certbot SSL setup.
+
+### Option 2: Render (PaaS)
+
+PulseRoom is also deployed on [Render](https://render.com/) as two services:
 
 * **Static Site:** Builds the Vite frontend from the `frontend` directory and publishes `frontend/dist`.
 * **Web Service:** Runs the Express API and Socket.IO server from the `backend` directory.
