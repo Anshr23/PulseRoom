@@ -1,6 +1,6 @@
 # Cloud Hosting Guide — PulseRoom on AWS EC2 (Docker + Nginx + SSL)
 
-This document summarizes the complete cloud deployment setup for **PulseRoom** (`spotify_clone`) on **AWS EC2** with **Docker**, **Nginx**, **DuckDNS**, and **Let's Encrypt SSL**.
+This document summarizes the complete cloud deployment setup for **PulseRoom** (`spotify_clone`) on **AWS EC2** with **Docker**, **Nginx**, a custom **Spaceship** domain, and **Let's Encrypt SSL**.
 
 ---
 
@@ -10,7 +10,7 @@ This document summarizes the complete cloud deployment setup for **PulseRoom** (
 User Browser (HTTPS / WSS)
         │
         ▼
-DuckDNS Domain (pulseroom-ansh.duckdns.org -> 35.154.103.110)
+Custom Domain (pulseroom.anshr23.site -> 35.154.103.110)
         │
         ▼
 AWS EC2 (Ubuntu 24.04, ap-south-1)
@@ -151,7 +151,7 @@ nano backend/.env
 ```
 Ensure `backend/.env` has:
 - `NODE_ENV=production`
-- `CLIENT_URL=https://pulseroom-ansh.duckdns.org`
+- `CLIENT_URL=https://pulseroom.anshr23.site`
 - All MongoDB, Clerk, Cloudinary, and `ADMIN_EMAIL` variables.
 
 ### Step 6: Build & Run Docker Container
@@ -176,7 +176,7 @@ docker run -d \
 sudo tee /etc/nginx/sites-available/pulseroom > /dev/null << 'EOF'
 server {
     listen 80;
-    server_name pulseroom-ansh.duckdns.org;
+    server_name pulseroom.anshr23.site;
 
     client_max_body_size 15M;
 
@@ -202,12 +202,17 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-### Step 8: DuckDNS + Let's Encrypt SSL
-1. On [duckdns.org](https://www.duckdns.org/), point `pulseroom-ansh.duckdns.org` to `35.154.103.110` and click **update ip**.
-2. Run Certbot on EC2:
+### Step 8: Custom Domain (Spaceship DNS) + Let's Encrypt SSL
+1. On [Spaceship](https://www.spaceship.com/), add an **A Record** in DNS (`pulseroom` → `35.154.103.110`) for `pulseroom.anshr23.site`.
+2. Verify DNS propagation on EC2 before running Certbot:
+```bash
+dig @8.8.8.8 +short pulseroom.anshr23.site
+# Should print: 35.154.103.110
+```
+3. Run Certbot on EC2:
 ```bash
 sudo apt install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d pulseroom-ansh.duckdns.org
+sudo certbot --nginx -d pulseroom.anshr23.site
 ```
 
 ---
@@ -233,7 +238,7 @@ docker run -d --name pulseroom --restart unless-stopped -p 127.0.0.1:5001:5001 -
 
 ### Important Notes to Remember
 - **Closing your Mac terminal will NOT stop the website.** Everything runs on AWS in the background (`-d` + Nginx systemd service).
-- **If you Stop & Start your EC2 instance in AWS:** AWS assigns a new Public IPv4 address (unless you attach an Elastic IP). Update that new IP on DuckDNS and use the new IP when running `ssh`.
+- **If you Stop & Start your EC2 instance in AWS:** AWS assigns a new Public IPv4 address (unless you attach an Elastic IP). Update that new IP in your Spaceship DNS `A` record and use the new IP when running `ssh`.
 - **SSL Auto-Renewal:** Certbot automatically sets up a renewal timer on Ubuntu, so your HTTPS certificate renews automatically.
 
 
